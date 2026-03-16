@@ -1,0 +1,105 @@
+require('dotenv').config();
+const mongoose = require('mongoose');
+const { MenuItem } = require('./models/models');
+
+const menuData = [
+  { name: 'Espresso', category: 'Coffee', price: 150, image: '/Images/coffee.webp' },
+  { name: 'Cappuccino', category: 'Coffee', price: 180, image: '/Images/coffee.webp' },
+  { name: 'Latte', category: 'Coffee', price: 180, image: '/Images/coffee.webp' },
+  { name: 'Iced Coffee', category: 'Cold Coffee', price: 220, image: '/Images/cold-coffee.jpg' },
+  { name: 'Cold Brew', category: 'Cold Coffee', price: 250, image: '/Images/cold-coffee.jpg' },
+  { name: 'Frappuccino', category: 'Cold Coffee', price: 280, image: '/Images/cold-coffee.jpg' },
+  { name: 'Virgin Mojito', category: 'Mocktails', price: 280, image: '/Images/Mocktail.jpg' },
+  { name: 'Blue Lagoon', category: 'Mocktails', price: 300, image: '/Images/Mocktail.jpg' },
+  { name: 'Fruit Punch', category: 'Mocktails', price: 280, image: '/Images/Mocktail.jpg' },
+  { name: 'Tomato Soup', category: 'Soups', price: 220, image: '/Images/soup.jpg' },
+  { name: 'Mushroom Soup', category: 'Soups', price: 250, image: '/Images/soup.jpg' },
+  { name: 'Hot & Sour Soup', category: 'Soups', price: 280, image: '/Images/soup.jpg' },
+  { name: 'Quiche', category: 'Appetizers', price: 350, image: '/Images/quiche.jpg' },
+  { name: 'Frittata', category: 'Appetizers', price: 380, image: '/Images/Frittata.jpg' },
+  { name: 'Feta Phyllo Bites', category: 'Appetizers', price: 320, image: '/Images/feta-phyllo-bites.jpg' },
+  { name: 'Truffle Burrata', category: 'Appetizers', price: 520, image: '/Images/truffle-burrata.jpg' },
+  { name: 'Idli Shakshuka', category: 'Appetizers', price: 440, image: '/Images/Idli-Shakshuka.jpg' },
+  { name: 'Halloumi Skewers', category: 'Appetizers', price: 400, image: '/Images/Halloumi-Skewers.jpg' },
+  { name: 'Pesto & Mozzarella Arancini', category: 'Appetizers', price: 360, image: '/Images/Pesto-Mozorella-Arancini.webp' },
+  { name: 'The Mezze Affair', category: 'Appetizers', price: 600, image: '/Images/mezze-affair.png' },
+  { name: 'Classic Burger', category: 'Burgers', price: 520, image: '/Images/burger.jpg' },
+  { name: 'Cheese Burger', category: 'Burgers', price: 560, image: '/Images/cheese-burger.png' },
+  { name: 'Veggie Burger', category: 'Burgers', price: 480, image: '/Images/Veggie-Burger.webp' },
+  { name: 'Club Sandwich', category: 'Sandwiches', price: 360, image: '/Images/veggie-club-sandwich.jpg' },
+  { name: 'Grilled Sandwich', category: 'Sandwiches', price: 320, image: '/Images/sandwich.jpg' },
+  { name: 'Focaccia Panini', category: 'Sandwiches', price: 380, image: '/Images/focaccia-panini.png' },
+  { name: 'Sourdough Panini', category: 'Sandwiches', price: 400, image: '/Images/sourdough-panini.jpg' },
+  { name: 'Mumbai Bombay Sandwich', category: 'Sandwiches', price: 340, image: '/Images/mumbai-bombay-sandwich.jpg' },
+  { name: 'Tandoori Paneer Sandwich', category: 'Sandwiches', price: 380, image: '/Images/tandoori_paneer_sandwich.png' },
+  { name: 'Crimson Chickpea Sandwich', category: 'Sandwiches', price: 360, image: '/Images/crimson-Chickpea-sandwich.webp' },
+  { name: 'Sun Kissed Caprese Sandwich', category: 'Sandwiches', price: 420, image: '/Images/sun-kissed-caprese-sandwich.png' },
+  { name: 'Truffle Whipped Ricotta Sandwich', category: 'Sandwiches', price: 450, image: '/Images/truffle-whipped-ricotta-sandwich.webp' },
+  { name: 'Midnight Melt Sandwich', category: 'Sandwiches', price: 390, image: '/Images/midnight-melt.jpg' },
+  { name: 'Pesto Pearl Sandwich', category: 'Sandwiches', price: 410, image: '/Images/pesto-pearl.webp' },
+  { name: 'Velvet Pistachio Brie Sandwich', category: 'Sandwiches', price: 480, image: '/Images/velvet-pistachio-brie.webp' },
+  { name: 'French Toast', category: 'Toasts', price: 240, image: '/Images/French-Toast.jpg' },
+  { name: 'Garlic Toast', category: 'Toasts', price: 200, image: '/Images/garlic-toast.jpg' },
+  { name: 'Cheese Toast', category: 'Toasts', price: 220, image: '/Images/Cheese-Toast.jpg' },
+  { name: 'Avocado Toast', category: 'Toasts', price: 280, image: '/Images/Toast.png' },
+  { name: 'Bruschetta Toast', category: 'Toasts', price: 260, image: '/Images/Bruschetta.jpg' },
+  { name: 'Burrata Toast', category: 'Toasts', price: 320, image: '/Images/burrata-toast.jpg' },
+  { name: 'Caramelised Fig Toast', category: 'Toasts', price: 300, image: '/Images/Caramelised-Fig-Toast.webp' },
+  { name: 'Whipped Ricotta Toast', category: 'Toasts', price: 290, image: '/Images/Whipped-Ricotta-Toast.jpg' },
+  { name: 'French Fries', category: 'Fries', price: 200, image: '/Images/fries.jpeg' },
+  { name: 'Peri Peri Fries', category: 'Fries', price: 240, image: '/Images/peri-peri-fries.jpg' },
+  { name: 'Cheese Fries', category: 'Fries', price: 260, image: '/Images/cheesy-fries.png' },
+  { name: 'Parmesan Truffle Fries', category: 'Fries', price: 320, image: '/Images/parmesan-truffle-fries.jpg' },
+  { name: 'Arrabiata Pasta', category: 'Pasta', price: 560, image: '/Images/Pasta-Arrabiata.webp' },
+  { name: 'Alfredo Pasta', category: 'Pasta', price: 580, image: '/Images/Alfredo-pasta.webp' },
+  { name: 'Pesto Pasta', category: 'Pasta', price: 600, image: '/Images/pesto-pasta.jpg' },
+  { name: 'Aglio e Olio Pasta', category: 'Pasta', price: 520, image: '/Images/aglio-e-olio.jpg' },
+  { name: 'Pomodoro Pasta', category: 'Pasta', price: 540, image: '/Images/pasta-pomodoro.jpg' },
+  { name: 'Neapolitan Pizza', category: 'Pizza', price: 640, image: '/Images/neopolitan-pizza.webp' },
+  { name: 'Nepoletana Pizza', category: 'Pizza', price: 650, image: '/Images/Nepoletana-pizza.avif' },
+  { name: 'Marinara Pizza', category: 'Pizza', price: 600, image: '/Images/marinara-pizza.avif' },
+  { name: 'Quattro Formaggi Pizza', category: 'Pizza', price: 720, image: '/Images/QuattroFormaggiPizza.jpg' },
+  { name: 'Ortolana Pizza', category: 'Pizza', price: 660, image: '/Images/Ortolana-pizza.jpg' },
+  { name: 'Calzone', category: 'Pizza', price: 640, image: '/Images/calzone-pizza.webp' },
+  { name: 'Sfincione', category: 'Pizza', price: 600, image: '/Images/sfincione-pizza.jpeg' },
+  { name: 'Focaccia di Recco', category: 'Pizza', price: 560, image: '/Images/focaccia-de-recco-pizza.jpeg' },
+  { name: 'Pinsa Romana', category: 'Pizza', price: 680, image: '/Images/pinsa-romana-pizzawebp.webp' },
+  { name: 'Tartufo e Funghi Pizza', category: 'Pizza', price: 760, image: '/Images/Tartufo-e-fungi-pizza.avif' },
+  { name: 'Tacos', category: 'Mexican', price: 440, image: '/Images/mexican.jpg' },
+  { name: 'Quesadilla', category: 'Mexican', price: 480, image: '/Images/mexican.jpg' },
+  { name: 'Burrito', category: 'Mexican', price: 520, image: '/Images/mexican.jpg' },
+  { name: 'Veg Sizzler', category: 'Sizzlers', price: 680, image: '/Images/sizzler.avif' },
+  { name: 'Paneer Sizzler', category: 'Sizzlers', price: 700, image: '/Images/sizzler.avif' },
+  { name: 'Pad Thai', category: 'Thai', price: 560, image: '/Images/thai.jpg' },
+  { name: 'Green Curry', category: 'Thai', price: 600, image: '/Images/thai.jpg' },
+  { name: 'Tom Yum Soup', category: 'Thai', price: 360, image: '/Images/thai.jpg' },
+  { name: 'Shoyu Ramen', category: 'Ramen', price: 480, image: '/Images/shoyu-ramen.webp' },
+  { name: 'Miso Ramen', category: 'Ramen', price: 500, image: '/Images/miso-ramen.jpg' },
+  { name: 'Spicy Ramen', category: 'Ramen', price: 520, image: '/Images/spicy-Ramen.jpg' },
+  { name: 'DIY Ramen', category: 'Ramen', price: 450, image: '/Images/ramen.jpg' },
+  { name: 'California Roll', category: 'Sushi', price: 640, image: '/Images/California-Rolls.jpg' },
+  { name: 'Dragon Roll', category: 'Sushi', price: 760, image: '/Images/Sushi.jpg' },
+  { name: 'Fried Rice', category: 'Rice and Noodles', price: 400, image: '/Images/rice-noodles.jpg' },
+  { name: 'Hakka Noodles', category: 'Rice and Noodles', price: 420, image: '/Images/rice-noodles.jpg' },
+  { name: 'Biryani', category: 'Rice and Noodles', price: 560, image: '/Images/rice-noodles.jpg' },
+  { name: 'Berry Cobbler', category: 'Desserts', price: 320, image: '/Images/berry-Cobbler.jpg' },
+  { name: 'Kunafa', category: 'Desserts', price: 360, image: '/Images/kunafa.webp' },
+  { name: 'Baklava', category: 'Desserts', price: 340, image: '/Images/baklava.webp' },
+  { name: 'Strudel', category: 'Desserts', price: 320, image: '/Images/strudel.jpg' },
+  { name: 'Tres Leches', category: 'Desserts', price: 380, image: '/Images/tres-leches.jpg' },
+  { name: 'Crème Brûlée', category: 'Desserts', price: 400, image: '/Images/creme-brulee.jpg' },
+  { name: 'Cheesecake', category: 'Desserts', price: 360, image: '/Images/cheesecake.jpg' }
+];
+
+mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/cafe-management')
+  .then(async () => {
+    console.log('MongoDB connected');
+    await MenuItem.deleteMany({});
+    await MenuItem.insertMany(menuData);
+    console.log('Menu seeded successfully');
+    process.exit(0);
+  })
+  .catch(err => {
+    console.error(err);
+    process.exit(1);
+  });
