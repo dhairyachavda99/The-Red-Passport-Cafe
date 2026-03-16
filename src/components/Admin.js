@@ -6,7 +6,7 @@ function Admin({ menuItems, fetchMenu, orders, updateStatus, generateBill, delet
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [activeSection, setActiveSection] = useState(null);
-  const [newItem, setNewItem] = useState({ name: '', category: '', price: '', image: '', imageFile: null });
+  const [newItem, setNewItem] = useState({ name: '', category: '', price: '', image: '', imageFile: null, description: '', ingredients: '' });
   const [editingItem, setEditingItem] = useState(null);
   const [showNewCategory, setShowNewCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
@@ -42,13 +42,15 @@ function Admin({ menuItems, fetchMenu, orders, updateStatus, generateBill, delet
 
   const addMenuItem = async () => {
     if (!newItem.name || !newItem.category || !newItem.price || !newItem.imageFile) {
-      alert('Please fill all fields and upload an image');
+      alert('Please fill all required fields and upload an image');
       return;
     }
     const formData = new FormData();
     formData.append('name', newItem.name);
     formData.append('category', newItem.category);
     formData.append('price', newItem.price);
+    formData.append('description', newItem.description);
+    formData.append('ingredients', newItem.ingredients);
     formData.append('available', true);
     formData.append('image', newItem.imageFile);
     
@@ -56,7 +58,7 @@ function Admin({ menuItems, fetchMenu, orders, updateStatus, generateBill, delet
       method: 'POST',
       body: formData
     });
-    setNewItem({ name: '', category: '', price: '', image: '', imageFile: null });
+    setNewItem({ name: '', category: '', price: '', image: '', imageFile: null, description: '', ingredients: '' });
     fetchMenu();
   };
 
@@ -77,6 +79,8 @@ function Admin({ menuItems, fetchMenu, orders, updateStatus, generateBill, delet
     formData.append('name', editingItem.name);
     formData.append('category', editingItem.category);
     formData.append('price', editingItem.price);
+    formData.append('description', editingItem.description || '');
+    formData.append('ingredients', editingItem.ingredients || '');
     formData.append('available', true);
     if (editingItem.imageFile) {
       formData.append('image', editingItem.imageFile);
@@ -230,17 +234,25 @@ function Admin({ menuItems, fetchMenu, orders, updateStatus, generateBill, delet
             )}
             <input placeholder="Price" type="number" value={newItem.price} onChange={(e) => setNewItem({...newItem, price: e.target.value})} />
             <input type="file" accept="image/*" onChange={handleImageUpload} />
+            <textarea placeholder="Description" value={newItem.description} onChange={(e) => setNewItem({...newItem, description: e.target.value})} className="admin-textarea" />
+            <textarea placeholder="Ingredients" value={newItem.ingredients} onChange={(e) => setNewItem({...newItem, ingredients: e.target.value})} className="admin-textarea" />
             <button onClick={addMenuItem}>Add Item</button>
           </div>
           <div className="admin-items">
             {menuItems.map(item => (
               <div key={item._id} className="admin-item">
                 {editingItem?._id === item._id ? (
-                  <div style={{display: 'flex', gap: '0.5rem', flex: 1}}>
-                    <input value={editingItem.name} onChange={(e) => setEditingItem({...editingItem, name: e.target.value})} />
-                    <input value={editingItem.price} type="number" onChange={(e) => setEditingItem({...editingItem, price: e.target.value})} />
-                    <button onClick={updateMenuItem}>Save</button>
-                    <button onClick={() => setEditingItem(null)}>Cancel</button>
+                  <div style={{display: 'flex', flexDirection: 'column', gap: '0.5rem', flex: 1}}>
+                    <div style={{display: 'flex', gap: '0.5rem'}}>
+                      <input placeholder="Name" value={editingItem.name} onChange={(e) => setEditingItem({...editingItem, name: e.target.value})} />
+                      <input placeholder="Price" value={editingItem.price} type="number" onChange={(e) => setEditingItem({...editingItem, price: e.target.value})} />
+                    </div>
+                    <textarea placeholder="Description" value={editingItem.description || ''} onChange={(e) => setEditingItem({...editingItem, description: e.target.value})} className="admin-textarea" />
+                    <textarea placeholder="Ingredients" value={editingItem.ingredients || ''} onChange={(e) => setEditingItem({...editingItem, ingredients: e.target.value})} className="admin-textarea" />
+                    <div style={{display: 'flex', gap: '0.5rem'}}>
+                      <button onClick={updateMenuItem}>Save</button>
+                      <button onClick={() => setEditingItem(null)}>Cancel</button>
+                    </div>
                   </div>
                 ) : (
                   <>

@@ -86,8 +86,17 @@ function Menu({ items, addToCart, selectedCategory, setSelectedCategory, cart, u
           return (
             <div key={item._id} className="menu-item">
               <img src={item.image} alt={item.name} />
-              <h4>{item.name}</h4>
-              <p className="price">₹{item.price}</p>
+              <div className="menu-item-content">
+                <h4>{item.name}</h4>
+                <p className="price">₹{item.price}</p>
+                {item.description && (
+                  <p className="item-description">{item.description}</p>
+                )}
+                {item.ingredients && (
+                  <p className="item-ingredients"><strong>Ingredients:</strong> {item.ingredients}</p>
+                )}
+              </div>
+              <div className="menu-item-actions">
               {selectedCategory === 'Pasta' && (
                 <select 
                   value={selectedPastaType[item._id] || ''} 
@@ -112,6 +121,7 @@ function Menu({ items, addToCart, selectedCategory, setSelectedCategory, cart, u
                   <button className="move-to-cart" onClick={() => setActiveTab('cart')}>Move to Cart</button>
                 </>
               )}
+              </div>
             </div>
           );
         })}
