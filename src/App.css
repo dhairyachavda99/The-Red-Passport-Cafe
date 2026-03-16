@@ -539,6 +539,132 @@ body {
   font-weight: bold;
 }
 
+/* Pasta Selection Styles */
+.pasta-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 1rem;
+}
+
+.pasta-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0.75rem;
+  border: 2px solid #84172C;
+  background: white;
+  color: #84172C;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s;
+  min-height: 80px;
+}
+
+.pasta-option.selected {
+  background: #84172C;
+  color: white;
+}
+
+.pasta-option:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(132, 23, 44, 0.2);
+}
+
+.pasta-icon {
+  width: 32px;
+  height: 24px;
+  position: relative;
+  margin-bottom: 0.25rem;
+}
+
+/* Thin Noodles - Straight lines */
+.pasta-thin::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  top: 6px;
+  border-radius: 1px;
+}
+
+.pasta-thin::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  top: 12px;
+  border-radius: 1px;
+}
+
+/* Thick Noodles - Thicker lines */
+.pasta-thick::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 4px;
+  background: currentColor;
+  top: 4px;
+  border-radius: 2px;
+}
+
+.pasta-thick::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 4px;
+  background: currentColor;
+  top: 12px;
+  border-radius: 2px;
+}
+
+/* Wavy Noodles - Curved lines */
+.pasta-wavy::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 3px;
+  background: currentColor;
+  top: 5px;
+  border-radius: 50px;
+  clip-path: polygon(0% 50%, 25% 0%, 50% 50%, 75% 0%, 100% 50%, 100% 100%, 75% 100%, 50% 100%, 25% 100%, 0% 100%);
+}
+
+.pasta-wavy::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 3px;
+  background: currentColor;
+  top: 13px;
+  border-radius: 50px;
+  clip-path: polygon(0% 0%, 25% 100%, 50% 0%, 75% 100%, 100% 0%, 100% 50%, 75% 50%, 50% 50%, 25% 50%, 0% 50%);
+}
+
+/* Flat Noodles - Wide rectangles */
+.pasta-flat::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 6px;
+  background: currentColor;
+  top: 3px;
+  border-radius: 1px;
+}
+
+.pasta-flat::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 6px;
+  background: currentColor;
+  top: 13px;
+  border-radius: 1px;
+}
+
 .admin-section {
   margin-bottom: 2rem;
 }

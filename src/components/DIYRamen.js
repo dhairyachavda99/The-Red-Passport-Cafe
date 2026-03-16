@@ -53,14 +53,15 @@ function DIYRamen({ onClose, addToCart }) {
 
         <div className="diy-section">
           <h3>Select Noodles</h3>
-          <div className="diy-options">
+          <div className="diy-options pasta-options">
             {noodles.map(noodle => (
               <button 
                 key={noodle} 
-                className={selections.noodles === noodle ? 'selected' : ''}
+                className={`pasta-option ${selections.noodles === noodle ? 'selected' : ''}`}
                 onClick={() => setSelections({ ...selections, noodles: noodle })}
               >
-                {noodle}
+                <div className={`pasta-icon pasta-${noodle.toLowerCase()}`}></div>
+                <span>{noodle}</span>
               </button>
             ))}
           </div>
