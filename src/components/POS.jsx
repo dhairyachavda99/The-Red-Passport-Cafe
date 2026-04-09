@@ -44,7 +44,28 @@ function POS({ menuItems, orders, fetchOrders }) {
     }
 
     const order = {
-      items: selectedItems.map(i => ({ menuItem: i._id, quantity: i.quantity, price: i.price })),
+      items: selectedItems.map(i => {
+        if (i._id && i._id.toString().startsWith('diy-')) {
+          // Handle custom DIY items
+          return {
+            customItem: {
+              name: i.name,
+              price: i.price,
+              image: i.image,
+              isCustom: true
+            },
+            quantity: i.quantity,
+            price: i.price
+          };
+        } else {
+          // Handle regular menu items
+          return {
+            menuItem: i._id,
+            quantity: i.quantity,
+            price: i.price
+          };
+        }
+      }),
       total,
       tableNumber,
       discount,

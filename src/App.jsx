@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import './App.css';
-import Menu from './components/Menu';
-import Orders from './components/Orders';
-import Cart from './components/Cart';
-import Admin from './components/Admin';
-import POS from './components/POS';
+import Menu from './components/Menu.jsx';
+import Orders from './components/Orders.jsx';
+import Cart from './components/Cart.jsx';
+import Admin from './components/Admin.jsx';
+import POS from './components/POS.jsx';
 
 function App() {
   const [menuItems, setMenuItems] = useState([]);
@@ -61,7 +61,28 @@ function App() {
       return;
     }
     const order = {
-      items: cart.map(c => ({ menuItem: c._id, quantity: c.quantity, price: c.price })),
+      items: cart.map(c => {
+        if (c._id && c._id.toString().startsWith('diy-')) {
+          // Handle custom DIY items
+          return {
+            customItem: {
+              name: c.name,
+              price: c.price,
+              image: c.image,
+              isCustom: true
+            },
+            quantity: c.quantity,
+            price: c.price
+          };
+        } else {
+          // Handle regular menu items
+          return {
+            menuItem: c._id,
+            quantity: c.quantity,
+            price: c.price
+          };
+        }
+      }),
       total: cart.reduce((sum, c) => sum + c.price * c.quantity, 0),
       tableNumber,
       paymentMethod
@@ -217,11 +238,14 @@ function App() {
                         <span className={`status ${order.status}`}>{order.status}</span>
                       </div>
                       <div className="order-items">
-                        {order.items.map((item, i) => (
-                          <div key={i}>
-                            {item.menuItem?.name} x{item.quantity} - ₹{item.price * item.quantity}
-                          </div>
-                        ))}
+                        {order.items.map((item, i) => {
+                          const itemName = item.menuItem?.name || item.customItem?.name || 'Unknown Item';
+                          return (
+                            <div key={i}>
+                              {itemName} x{item.quantity} - ₹{item.price * item.quantity}
+                            </div>
+                          );
+                        })}
                       </div>
                       <div className="order-footer">
                         <strong>Total: ₹{order.total}</strong>
@@ -261,14 +285,17 @@ function App() {
                 </tr>
               </thead>
               <tbody>
-                {selectedOrder.items.map((item, i) => (
-                  <tr key={i}>
-                    <td>{item.menuItem?.name}</td>
-                    <td>{item.quantity}</td>
-                    <td>₹{item.price}</td>
-                    <td>₹{(item.price * item.quantity).toFixed(2)}</td>
-                  </tr>
-                ))}
+                {selectedOrder.items.map((item, i) => {
+                  const itemName = item.menuItem?.name || item.customItem?.name || 'Unknown Item';
+                  return (
+                    <tr key={i}>
+                      <td>{itemName}</td>
+                      <td>{item.quantity}</td>
+                      <td>₹{item.price}</td>
+                      <td>₹{(item.price * item.quantity).toFixed(2)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
             <div className="bill-divider"></div>

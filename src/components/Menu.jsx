@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import DIYRamen from './DIYRamen';
+import DIYRamen from './DIYRamen.jsx';
 
 const categoryImages = {
   'Coffee': '/Images/coffee.webp',
@@ -53,10 +53,10 @@ function Menu({ items, addToCart, selectedCategory, setSelectedCategory, cart, u
 
   const showCustomAlert = (message) => {
     const alertBox = document.createElement('div');
-    alertBox.className = 'custom-alert';
+    alertBox.className = 'custom-alert-center';
     alertBox.textContent = message;
     document.body.appendChild(alertBox);
-    setTimeout(() => alertBox.remove(), 2000);
+    setTimeout(() => alertBox.remove(), 3000);
   };
 
   if (!selectedCategory) {
@@ -89,10 +89,10 @@ function Menu({ items, addToCart, selectedCategory, setSelectedCategory, cart, u
               <div className="menu-item-content">
                 <h4>{item.name}</h4>
                 <p className="price">₹{item.price}</p>
-                {item.description && (
+                {item.description && item.description.trim() && (
                   <p className="item-description">{item.description}</p>
                 )}
-                {item.ingredients && (
+                {item.ingredients && item.ingredients.trim() && (
                   <p className="item-ingredients"><strong>Ingredients:</strong> {item.ingredients}</p>
                 )}
               </div>

@@ -12,7 +12,13 @@ const menuItemSchema = new mongoose.Schema({
 
 const orderSchema = new mongoose.Schema({
   items: [{ 
-    menuItem: { type: mongoose.Schema.Types.ObjectId, ref: 'MenuItem' },
+    menuItem: { type: mongoose.Schema.Types.ObjectId, ref: 'MenuItem', required: false },
+    customItem: {
+      name: { type: String },
+      price: { type: Number },
+      image: { type: String },
+      isCustom: { type: Boolean, default: false }
+    },
     quantity: Number,
     price: Number
   }],

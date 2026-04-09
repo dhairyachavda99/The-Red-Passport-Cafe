@@ -23,24 +23,45 @@ router.get('/menu', async (req, res) => {
 
 router.post('/menu', upload.single('image'), async (req, res) => {
   const itemData = {
-    ...req.body,
+    name: req.body.name,
+    category: req.body.category,
+    price: parseFloat(req.body.price),
+    description: req.body.description || '',
+    ingredients: req.body.ingredients || '',
+    available: req.body.available === 'true' || req.body.available === true,
     image: req.file ? `/Images/${req.file.filename}` : req.body.image
   };
-  const item = new MenuItem(itemData);
-  await item.save();
-  res.json(item);
+  
+  try {
+    const item = new MenuItem(itemData);
+    const savedItem = await item.save();
+    res.json(savedItem);
+  } catch (error) {
+    console.error('Error saving item:', error);
+    res.status(500).json({ error: error.message });
+  }
 });
 
 // Order routes
 router.get('/orders', async (req, res) => {
-  const orders = await Order.find().populate('items.menuItem').sort({ createdAt: -1 });
-  res.json(orders);
+  try {
+    const orders = await Order.find().populate('items.menuItem').sort({ createdAt: -1 });
+    res.json(orders);
+  } catch (error) {
+    console.error('Error fetching orders:', error);
+    res.status(500).json({ error: error.message });
+  }
 });
 
 router.post('/orders', async (req, res) => {
-  const order = new Order(req.body);
-  await order.save();
-  res.json(order);
+  try {
+    const order = new Order(req.body);
+    await order.save();
+    res.json(order);
+  } catch (error) {
+    console.error('Error creating order:', error);
+    res.status(500).json({ error: error.message });
+  }
 });
 
 router.patch('/orders/:id', async (req, res) => {
@@ -55,11 +76,25 @@ router.patch('/orders/:id/clear', async (req, res) => {
 
 router.put('/menu/:id', upload.single('image'), async (req, res) => {
   const updateData = {
-    ...req.body,
-    image: req.file ? `/Images/${req.file.filename}` : req.body.image
+    name: req.body.name,
+    category: req.body.category,
+    price: parseFloat(req.body.price),
+    description: req.body.description || '',
+    ingredients: req.body.ingredients || '',
+    available: req.body.available === 'true' || req.body.available === true
   };
-  const item = await MenuItem.findByIdAndUpdate(req.params.id, updateData, { new: true });
-  res.json(item);
+  
+  if (req.file) {
+    updateData.image = `/Images/${req.file.filename}`;
+  }
+  
+  try {
+    const item = await MenuItem.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    res.json(item);
+  } catch (error) {
+    console.error('Error updating item:', error);
+    res.status(500).json({ error: error.message });
+  }
 });
 
 router.delete('/menu/:id', async (req, res) => {
